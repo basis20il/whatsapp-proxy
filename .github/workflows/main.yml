@@ -1,0 +1,29 @@
+name: Fly Machine Schedule
+
+on:
+  schedule:
+    - cron: '0 5 * * 1-5'   # הדלקה ראשון-חמישי 08:00 ישראל
+    - cron: '0 17 * * 1-5'  # כיבוי ראשון-חמישי 20:00 ישראל
+    - cron: '0 3 * * 6'     # הדלקה שישי 06:00 ישראל
+    - cron: '0 12 * * 6'    # כיבוי שישי 15:00 ישראל
+
+jobs:
+  manage-machine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install flyctl
+        run: curl -L https://fly.io/install.sh | sh
+
+      - name: Start or Stop Machine
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: |
+          export FLYCTL_INSTALL="/home/runner/.fly"
+          export PATH="$FLYCTL_INSTALL/bin:$PATH"
+          HOUR=$(date +%H)
+          DAY=$(date +%u)
+          if [ "$HOUR" = "05" ] || [ "$HOUR" = "03" ]; then
+            flyctl machine start 287692ec109498
+          else
+            flyctl machine stop 287692ec109498
+          fi
