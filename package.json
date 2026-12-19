@@ -1,13 +1,1 @@
-{
-  "name": "whatsapp-proxy",
-  "version": "1.0.0",
-  "main": "index.js",
-  "dependencies": {
-    "@whiskeysockets/baileys": "^6.5.0",
-    "express": "^4.18.2",
-    "qrcode": "^1.5.3",
-    "pino": "^8.0.0",
-    "jimp": "^0.16.1",
-    "node-fetch": "^2.6.10"
-  }
-}
+{"dependencies":{"@whiskeysockets/baileys":"^6.5.0","express":"^4.21.2","express-rate-limit":"^8.0.0","helmet":"^8.0.0","jimp":"^0.16.1","node-fetch":"^2.6.10","pino":"^8.0.0","qrcode":"^1.5.3"},"main":"index.js","name":"whatsapp-proxy","scripts":{"start":"node index.js","test":"node --check index.js"},"version":"1.0.0"}

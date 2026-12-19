@@ -1,0 +1,4 @@
+auth/
+.env
+node_modules/
+*.log

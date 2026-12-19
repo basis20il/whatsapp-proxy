@@ -1,0 +1,8 @@
+# Never bake secrets or local state into the image
+auth/
+.env
+.env.*
+node_modules/
+.git/
+.github/
+*.log
