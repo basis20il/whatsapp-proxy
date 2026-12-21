@@ -2,10 +2,12 @@ name: Fly Machine Schedule
 
 on:
   schedule:
-    - cron: '0 5 * * 1-5'   # הדלקה ראשון-חמישי 08:00 ישראל
-    - cron: '0 17 * * 1-5'  # כיבוי ראשון-חמישי 20:00 ישראל
-    - cron: '0 3 * * 6'     # הדלקה שישי 06:00 ישראל
-    - cron: '0 12 * * 6'    # כיבוי שישי 15:00 ישראל
+    # ב-cron ראשון = 0, שישי = 5, שבת = 6. ⛔ לא להוסיף 6: השרת לא נדלק בשבת.
+    # השעות ב-UTC: בחורף שעה מוקדם יותר מהכתוב (07:00–19:00, שישי 05:00–14:00).
+    - cron: '0 5 * * 0-4'   # הדלקה ראשון-חמישי 08:00 ישראל
+    - cron: '0 17 * * 0-4'  # כיבוי ראשון-חמישי 20:00 ישראל
+    - cron: '0 3 * * 5'     # הדלקה שישי 06:00 ישראל
+    - cron: '0 12 * * 5'    # כיבוי שישי 15:00 ישראל
 
 jobs:
   manage-machine:
@@ -17,13 +19,14 @@ jobs:
       - name: Start or Stop Machine
         env:
           FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
           export FLYCTL_INSTALL="/home/runner/.fly"
           export PATH="$FLYCTL_INSTALL/bin:$PATH"
-          HOUR=$(date +%H)
-          DAY=$(date +%u)
-          if [ "$HOUR" = "05" ] || [ "$HOUR" = "03" ]; then
-            flyctl machine start 287692ec109498
-          else
-            flyctl machine stop 287692ec109498
-          fi
+          # לפי התזמון שהפעיל, לא לפי השעון: GitHub מריץ לפעמים באיחור, והדלקה הייתה הופכת לכיבוי
+          case "$SCHEDULE" in
+            '0 5 * * 0-4'|'0 3 * * 5')
+              if [ "$(TZ=Asia/Jerusalem date +%u)" = "6" ]; then echo "שבת — לא מדליקים"; exit 0; fi
+              flyctl machine start 287692ec109498 ;;
+            *) flyctl machine stop 287692ec109498 ;;
+          esac
